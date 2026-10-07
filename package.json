@@ -1,6 +1,6 @@
 {
   "name": "wordpress-palette-webpack-plugin",
-  "version": "5.2.0",
+  "version": "5.3.0",
   "description": "Generate a JSON file containing your color palette from existing Sass maps.",
   "author": "Erik van der Bas <erik@basedonline.nl>",
   "license": "MIT",
@@ -19,7 +19,7 @@
   ],
   "main": "src/index.js",
   "engines": {
-    "node": ">=16.0.0"
+    "node": ">=22.11"
   },
   "scripts": {
     "test": "webpack --config tests/webpack.config.js"
@@ -37,12 +37,12 @@
     "@babel/core": "^8.0",
     "babel-loader": "^10.1.1",
     "css-loader": "^7.1",
-    "eslint": "^10.9",
+    "eslint": "^10.12",
     "mini-css-extract-plugin": "^2.10.2",
     "postcss-loader": "^8.2.1",
-    "sass": "1.103",
+    "sass": "1.105",
     "sass-loader": "^17.0",
-    "webpack": "^5.110.2",
+    "webpack": "^5.111.1",
     "webpack-cli": "^7.2.3"
   }
 }
