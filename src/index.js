@@ -1,7 +1,9 @@
 const path = require('path');
 const fs = require('fs');
 const _ = require('lodash');
-
+var fsp = require('fs/promises');
+const sassVars = require('get-sass-vars');
+const sass = require('sass');
 class WordPressPaletteWebpackPlugin {
   /**
    * Register the component.
@@ -18,8 +20,8 @@ class WordPressPaletteWebpackPlugin {
         pretty: false,
         sass: {
           path: 'resources/assets/styles/config',
-          files: ['variables.scss'],
-          variables: ['colors'],
+          file: 'variables.scss',
+          variable: '$colors',
         },
       },
       options || {}
@@ -56,25 +58,19 @@ class WordPressPaletteWebpackPlugin {
    * @param {Object} compiler
    */
   apply(compiler) {
-    if (this.options.wp_theme_json) {
-      const theme_json_file =
-        this.options.output == 'theme.json'
-          ? './theme.json'
-          : './' + this.options.output;
-      // Build the theme.json format. Force pretty printing if we're using wp_theme_json.
+    const theme_json_file =
+      this.options.output == 'theme.json'
+        ? './theme.json'
+        : './' + this.options.output;
+    // Build the theme.json format. Force pretty printing if we're using wp_theme_json.
 
-      var palette = JSON.stringify(
-        this.process_wp_theme_json(this.palette, theme_json_file),
-        null,
-        2
-      );
-    } else {
-      var palette = JSON.stringify(
-        this.palette,
-        null,
-        this.options.pretty ? 2 : null
-      );
-    }
+    // wait 50ms 
+    var palette = JSON.stringify(
+      this.process_wp_theme_json(this.palette, theme_json_file),
+      null,
+      2
+    );
+
 
     let output_path = this.options.output_prepend + this.options.output;
 
@@ -94,6 +90,7 @@ class WordPressPaletteWebpackPlugin {
           });
         });
     }
+
   }
 
   /**
@@ -129,7 +126,7 @@ class WordPressPaletteWebpackPlugin {
    * Fetch and parse Sass theme colors if they are available.
    */
   sass() {
-    if (!this.options.sass || !this.options.sass.files) {
+    if (!this.options.sass || !this.options.sass.file) {
       return;
     }
 
@@ -139,38 +136,38 @@ class WordPressPaletteWebpackPlugin {
         : [this.options.sass.path, '/'].join('')
       : null;
 
-    const files = [this.options.sass.files].map((file) => {
-      if (this.exists([paths, file].join(''))) {
-        return [paths, file].join('');
+    let file = null;
+    if (this.exists([paths, this.options.sass.file].join(''))) {
+
+      file = [paths, this.options.sass.file].join('');
+    }
+
+    if (!file) {
+      return;
+    }
+
+    // run the async function and wait for the result before returning
+
+
+    const css = fs.readFileSync(file);
+    var colors = sassVars.sync(css,
+      {
+        sassOptions: {
+          quietDeps: true,
+          logger: sass.Logger.silent,
+        },
       }
+    );
+
+    colors = colors[this.options.sass.variable];
+
+    if (!colors) {
+      return;
+    }
+
+    return Object.keys(colors).map((key) => {
+      return this.transform(key, colors[key]);
     });
-
-    if (!files) {
-      return;
-    }
-
-    const variables = require('sass-export')
-      .exporter({ inputFiles: files })
-      .getArray();
-
-    if (!variables.length) {
-      return;
-    }
-
-    return variables
-      .filter(
-        (key) =>
-          [this.options.sass.variables].some(
-            (value) =>
-              key.name ===
-              (_.startsWith(value, '$') ? value : ['$', value].join(''))
-          ) && key.mapValue
-      )
-      .flatMap((colors) =>
-        colors.mapValue.map((color) =>
-          this.transform(color.name, color.compiledValue, true)
-        )
-      );
   }
 
   /**
@@ -180,14 +177,13 @@ class WordPressPaletteWebpackPlugin {
    * @param {String}  value
    * @param {Boolean} isSass
    */
-  transform(key, value, isSass = false) {
-    if (isSass) {
-      return {
-        name: this.title(key),
-        slug: key,
-        color: value,
-      };
-    }
+  transform(key, value) {
+    return {
+      name: this.title(key),
+      slug: key,
+      color: value,
+    };
+
   }
 
   /**
@@ -275,6 +271,7 @@ class WordPressPaletteWebpackPlugin {
       return color;
     });
   }
+
 }
 
 module.exports = WordPressPaletteWebpackPlugin;
