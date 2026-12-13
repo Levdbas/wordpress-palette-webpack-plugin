@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.3.2](https://github.com/Levdbas/wordpress-palette-webpack-plugin/compare/5.3.1...5.3.2) (2026-12-13)
+
+
+### 🐛 Bug Fixes
+
+* correct repository url for npm provenance ([63cf3e5](https://github.com/Levdbas/wordpress-palette-webpack-plugin/commit/63cf3e532cc5d13fdeecf784181535de9988b199))
+* correct repository url for npm provenance ([93ccb45](https://github.com/Levdbas/wordpress-palette-webpack-plugin/commit/93ccb4558fb25981f9f0733a63756095e804349b))
+
 ## [5.3.1](https://github.com/Levdbas/wordpress-palette-webpack-plugin/compare/5.3.0...5.3.1) (2026-12-13)
 
 
