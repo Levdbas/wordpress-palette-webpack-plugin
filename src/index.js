@@ -13,9 +13,6 @@ class WordPressPaletteWebpackPlugin {
       {
         output: 'theme.json',
         output_prepend: '',
-        wp_theme_json: true,
-        blacklist: ['transparent', 'inherit'],
-        pretty: false,
         sass: {
           path: 'resources/assets/styles/config',
           file: 'variables.scss',

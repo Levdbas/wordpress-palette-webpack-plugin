@@ -45,9 +45,7 @@ module.exports = {
       chunkFilename: '[id].css',
     }),
     new WordPressPaletteWebpackPlugin({
-      blacklist: ['transparent', 'inherit'],
       output: 'palette.json',
-      pretty: false,
       sass: {
         path: path.resolve(__dirname, 'source'),
         file: 'app.scss',
