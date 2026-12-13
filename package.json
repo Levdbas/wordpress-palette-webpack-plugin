@@ -4,7 +4,10 @@
   "description": "Generate a JSON file containing your color palette from existing Sass maps.",
   "author": "Erik van der Bas <erik@basedonline.nl>",
   "license": "MIT",
-  "repository": "Levdbas/Levdbas-palette-webpack-plugin",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Levdbas/wordpress-palette-webpack-plugin.git"
+  },
   "homepage": "https://github.com/Levdbas/wordpress-palette-webpack-plugin",
   "bugs": "https://github.com/Levdbas/wordpress-palette-webpack-plugin/issues",
   "keywords": [
