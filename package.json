@@ -29,8 +29,7 @@
   },
   "dependencies": {
     "get-sass-vars": "^4.0.3",
-    "lodash": "^4.18",
-    "pex-color": "2.3.0"
+    "lodash": "^4.18"
   },
   "peerDependencies": {
     "webpack": "^5.70.0"
