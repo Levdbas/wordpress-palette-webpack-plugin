@@ -1,239 +1,101 @@
-<p align="center">
-  <a href="https://roots.io">
-    <img alt="Palette Webpack Plugin" src="https://cdn.roots.io/app/uploads/logo-roots.svg" width="150">
-  </a>
-</p>
+# WordPress Palette Webpack Plugin
 
-<p align="center">
-  <a href="LICENSE.md">
-    <img alt="MIT License" src="https://img.shields.io/github/license/roots/wordpress-palette-webpack-plugin?color=%23525ddc&style=flat-square" />
-  </a>
+[![MIT License](https://img.shields.io/github/license/Levdbas/wordpress-palette-webpack-plugin?style=flat-square)](LICENSE.md)
+[![npm version](https://img.shields.io/npm/v/wordpress-palette-webpack-plugin?style=flat-square)](https://www.npmjs.com/package/wordpress-palette-webpack-plugin)
+[![Release Please](https://img.shields.io/github/actions/workflow/status/Levdbas/wordpress-palette-webpack-plugin/release-please.yml?branch=master&label=release-please&style=flat-square)](https://github.com/Levdbas/wordpress-palette-webpack-plugin/actions/workflows/release-please.yml)
 
-  <a href="https://www.npmjs.com/package/wordpress-palette-webpack-plugin">
-    <img alt="Version" src="https://img.shields.io/npm/v/wordpress-palette-webpack-plugin?style=flat-square" />
-  </a>
+A webpack plugin that reads a color map from a Sass file and writes it as the color palette (`settings.color.palette`) of a WordPress [`theme.json`](https://developer.wordpress.org/block-editor/how-to-guides/themes/global-settings-and-styles/) file during the build.
 
-  <a href="https://www.npmjs.com/package/wordpress-palette-webpack-plugin">
-    <img alt="Total Downloads" src="https://img.shields.io/npm/dt/wordpress-palette-webpack-plugin?style=flat-square" />
-  </a>
+This is a fork of the archived [Palette Webpack Plugin by Roots](https://github.com/roots/palette-webpack-plugin). The Tailwind support, grayscale sorting and Laravel Mix helper of the original are not part of this fork.
 
-   <a href="https://github.com/roots/wordpress-palette-webpack-plugin/actions">
-    <img alt="Build Status" src="https://img.shields.io/github/workflow/status/roots/wordpress-palette-webpack-plugin/Main?style=flat-square" />
-  </a>
+## Requirements
 
-  <a href="https://twitter.com/rootswp">
-    <img alt="Follow Roots" src="https://img.shields.io/twitter/follow/rootswp.svg?style=flat-square&color=1da1f2" />
-  </a>
-</p>
+- Node.js 22.11 or newer
+- webpack 5.70 or newer
 
-<p align="center">
-  <strong>Automatic Color Palette Generation</strong>
-  <br />
-  Built with ❤️
-</p>
-
-<p align="center">
-  <a href="https://roots.io">Official Website</a> | <a href="https://www.patreon.com/rootsdev">Donate</a>
-</p>
-
-## Supporting
-
-Palette Webpack Plugin is an open source project and completely free to use.
-
-However, the amount of effort needed to maintain and develop new features and products within the Roots ecosystem is not sustainable without proper financial backing. If you have the capability, please consider donating using the links below:
-
-<div align="center">
-
-[![Donate via Patreon](https://img.shields.io/badge/donate-patreon-orange.svg?style=flat-square&logo=patreon)](https://www.patreon.com/rootsdev)
-[![Donate via PayPal](https://img.shields.io/badge/donate-paypal-blue.svg?style=flat-square&logo=paypal)](https://www.paypal.me/rootsdev)
-
-</div>
-
-## Overview
-
-Palette Webpack Plugin allows you to generate a `JSON` file during the build process containing your color palette from existing [Sass maps](https://sass-lang.com/documentation/values/maps) and/or [Tailwind](https://tailwindcss.com).
-
-While we hope someone may find this useful for other purposes, this plugin and it's output format were specifically built for handling WordPress' Gutenberg [`editor-color-palette`](https://developer.wordpress.org/block-editor/developers/themes/theme-support/) theme support feature.
-
-## Features
-
-- Built to take the headache out of maintaining the WordPress editor palette.
-- Merge, filter, and sort Sass color maps and your Tailwind theme colors with a configurable priority.
-- Uses computer vision algorithms to detect and deprioritize grayscale colors to the bottom of the list.
-- Gracefully loads Sass and/or Tailwind support as needed.
-
-## Getting Started
-
-To begin, you'll need to install `wordpress-palette-webpack-plugin`:
+## Installation
 
 ```bash
-$ yarn add wordpress-palette-webpack-plugin -D
+npm install --save-dev wordpress-palette-webpack-plugin
 ```
 
-Then add the plugin to your `webpack` config. Here is an example containing the default values:
+## Usage
+
+Add the plugin to your webpack config. This example shows the default values:
 
 **webpack.config.js**
 
 ```js
-const PalettePlugin = require('wordpress-palette-webpack-plugin');
+const WordPressPaletteWebpackPlugin = require('wordpress-palette-webpack-plugin');
 
 module.exports = {
   plugins: [
-    new PalettePlugin({
-      output: 'palette.json',
-      blacklist: ['transparent', 'inherit'],
-      priority: 'tailwind',
-      pretty: false,
-      tailwind: {
-        config: './tailwind.config.js',
-        shades: false,
-        path: 'colors',
-      },
+    new WordPressPaletteWebpackPlugin({
+      output: 'theme.json',
+      output_prepend: '',
       sass: {
         path: 'resources/assets/styles/config',
-        files: ['variables.scss'],
-        variables: ['colors'],
+        file: 'variables.scss',
+        variable: '$colors',
       },
     }),
   ],
 };
 ```
 
-If you are using [Laravel Mix](https://laravel-mix.com), you may use the Mix helper like so:
-
-**webpack.mix.js**
-
-```js
-const mix = require('laravel-mix');
-require('wordpress-palette-webpack-plugin/src/mix');
-
-mix.palette({ ... });
-```
-
-## Usage
-
-The plugin's signature:
-
-**webpack.config.js**
-
-```js
-module.exports = {
-  plugins: [new PalettePlugin(options)],
-};
-```
-
-**webpack.mix.js**
-
-```js
-mix.palette(options);
-```
-
 ### Options
 
-|       Name        |            Type            |              Default               | Description                                                                                                                                                                                                                                                                                  |
-| :---------------: | :------------------------: | :--------------------------------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|     `output`      |         `{String}`         |          `'palette.json'`          | The filename and path relative to the public path.                                                                                                                                                                                                                                           |
-|    `blacklist`    |         `{Array}`          |    `['transparent, 'inherit']`     | Globs to ignore colors.                                                                                                                                                                                                                                                                      |
-|    `priority`     |         `{String}`         |            `'tailwind'`            | Priority when merging non-unique colors while using both Tailwind and Sass.                                                                                                                                                                                                                  |
-|     `pretty`      |        `{Boolean}`         |              `false`               | Use pretty formatting when writing the JSON file.                                                                                                                                                                                                                                            |
-|    `tailwind`     |         `{Object}`         |             `{ ... }`              | Set Tailwind options. (See below)                                                                                                                                                                                                                                                            |
-| `tailwind.config` |         `{String}`         |      `'./tailwind.config.js'`      | Path to the Tailwind configuration file relative to the project root path.                                                                                                                                                                                                                   |
-| `tailwind.shades` | `{Object\|Array\|Boolean}` |              `false`               | While set to `true`, every color shade (`100-900`) will be generated. When set to `false`, only `500` will be used. Optionally, you may define either an array of shades as strings `['50', '100', '500']` or an object containing shade labels `{50: 'Lightest', 100: 'Lighter', 500: ''}`. |
-|  `tailwind.path`  |         `{String}`         |             `'colors'`             | Path to Tailwind config values for palette colors in dot notation. Uses Tailwind's color palette `theme('colors')` per default.                                                                                                                                                              |
-|      `sass`       |         `{Object}`         |             `{ ... }`              | Set Sass options. (See below)                                                                                                                                                                                                                                                                |
-|    `sass.path`    |         `{String}`         | `'resources/assets/styles/config'` | Path to Sass variable files relative to the project root path.                                                                                                                                                                                                                               |
-|   `sass.files`    |         `{Array}`          |        `['variables.scss']`        | An array of files to search for the defined Sass variables.                                                                                                                                                                                                                                  |
-| `sass.variables`  |         `{Array}`          |            `['colors']`            | An array of Sass variables (with or without `$`) to use for the color palette.                                                                                                                                                                                                               |
+| Name             | Type       | Default                            | Description                                                                                                                                                              |
+| ---------------- | ---------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `output`         | `{String}` | `'theme.json'`                     | Filename of the generated file. If a file with this name exists in the current working directory, it is read and only its `settings.color.palette` is replaced.          |
+| `output_prepend` | `{String}` | `''`                               | Prefix for the emitted asset path, relative to webpack's output path. For example `'../'` to write the file one directory above the output path, next to your theme.     |
+| `sass.path`      | `{String}` | `'resources/assets/styles/config'` | Directory of the Sass file, relative to the current working directory.                                                                                                   |
+| `sass.file`      | `{String}` | `'variables.scss'`                 | Sass file that defines the color map.                                                                                                                                    |
+| `sass.variable`  | `{String}` | `'$colors'`                        | Name of the Sass map variable to read, including the `$`.                                                                                                                |
 
-### WordPress
+If the Sass file or the variable is not found, the palette is left empty.
 
-#### Vanilla WordPress
-
-The general idea is to [`file_get_contents()`](https://www.php.net/manual/en/function.file-get-contents.php) and [`json_decode()`](https://www.php.net/manual/en/function.json-decode.php) the palette and pass it to `add_theme_support('editor-color-palette', $palette)`.
-
-Here is an example of doing that:
-
-```php
-/**
- * Register the initial theme setup.
- *
- * @return void
- */
-add_action('after_setup_theme', function () {
-    /**
-     * Enable theme color palette support
-     * @link https://developer.wordpress.org/block-editor/developers/themes/theme-support/#block-color-palettes
-     */
-    add_theme_support('editor-color-palette', json_decode(file_get_contents('path/to/palette.json'), true));
-}, 20);
-```
-
-#### Sage 10
-
-When using Sage 10, you can take advantage of the `asset()` helper to fetch the palette. A good place for doing this would be in `setup.php` with the other `add_theme_support()` options.
-
-```php
-/**
- * Enable theme color palette support
- * @link https://developer.wordpress.org/block-editor/developers/themes/theme-support/#block-color-palettes
- */
-add_theme_support('editor-color-palette', json_decode(asset('palette.json')->contents(), true));
-```
-
-## Output Example
+## Output example
 
 ```scss
-$black: '#111';
+$black: #111;
 
 $colors: (
-  'red': '#f54242',
+  'red': #f54242,
   'black': $black,
-  'not-actually-black': '#42f596',
-  'random-gray': '#858c89',
-  'white': '#fff',
-  'blue': '#4287f5',
-  'orange': '#f5b342',
+  'light-gray': #f3f3f3,
 );
 ```
 
-would be transformed to:
+is written as:
 
 ```json
-[
-  { "name": "Blue", "slug": "blue", "color": "#4287f5" },
-  {
-    "name": "Not Actually Black",
-    "slug": "not-actually-black",
-    "color": "#42f596"
-  },
-  { "name": "Orange", "slug": "orange", "color": "#f5b342" },
-  { "name": "Red", "slug": "red", "color": "#f54242" },
-  { "name": "Black", "slug": "black", "color": "#111" },
-  { "name": "Random Gray", "slug": "random-gray", "color": "#858c89" },
-  { "name": "White", "slug": "white", "color": "#fff" }
-]
+{
+  "$schema": "https://schemas.wp.org/trunk/theme.json",
+  "version": 3,
+  "settings": {
+    "color": {
+      "palette": [
+        { "name": "Red", "slug": "red", "color": "#f54242" },
+        { "name": "Black", "slug": "black", "color": "#111" },
+        { "name": "Light Gray", "slug": "light-gray", "color": "#f3f3f3" }
+      ]
+    }
+  }
+}
 ```
 
-## Contributing
+Colors keep the order of the Sass map. The name is the map key in title case and the slug is the key itself.
 
-Contributions are welcome from everyone. We have [contributing guidelines](https://github.com/roots/guidelines/blob/master/CONTRIBUTING.md) to help you get started.
+## Development
 
-## Todo
+```bash
+npm ci
+npm test
+```
 
-- [ ] Add tests.
-- [ ] Split into components.
-- [ ] Convert to TypeScript?
-
-## Community
-
-Keep track of development and community news.
-
-- Participate on the [Roots Discourse](https://discourse.roots.io/)
-- Follow [@rootswp on Twitter](https://twitter.com/rootswp)
-- Read and subscribe to the [Roots Blog](https://roots.io/blog/)
-- Subscribe to the [Roots Newsletter](https://roots.io/subscribe/)
-- Listen to the [Roots Radio podcast](https://roots.io/podcast/)
+`npm test` runs a webpack build with `tests/webpack.config.js` and writes the result to `tests/build/palette.json`.
 
 ## License
 
-Palette Webpack Plugin is provided under the [MIT License](https://github.com/roots/wordpress-palette-webpack-plugin/blob/master/LICENSE.md).
+Released under the [MIT License](LICENSE.md). Originally created by [Roots](https://roots.io).
